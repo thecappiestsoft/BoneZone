@@ -1,5 +1,7 @@
 # 🦴 BONE ZONE: Misja Szkielet
 
+🌐 **Opis, zrzuty ekranu i wskazówki dla nauczycieli:** [Bone Zone na CappySoft.pl](https://cappysoft.pl/2026/11/08/bone-zone/)
+
 Alarm w pracowni anatomii – szkielet się rozsypał i tylko Ty możesz go złożyć z powrotem!
 
 **Bone Zone** to dynamiczna gra edukacyjna o układzie kostnym człowieka: seria krótkich minigier na czas (38 + finał „Wielki Szkielet”) dla szkoły podstawowej (kl. 7–8), liceum i technikum. Wersja polska i angielska, motyw jasny i ciemny, panel nauczyciela z edytowalną bazą zadań. Działa w przeglądarce – bez logowania, serwera i instalacji.
