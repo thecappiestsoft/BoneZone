@@ -21,18 +21,22 @@ interface Props {
   player?: string;
   skipIntro?: boolean;
   reduceMotion: boolean;
+  /** od którego zadania zacząć i z jakim wynikiem (powrót do gry na telefonie) */
+  startAt?: { idx: number; score: number; streak: number; best: number };
+  /** po każdym zadaniu, od razu po odpowiedzi */
+  onRound?: (r: RoundLog) => void;
   onFinish: (s: SessionSummary) => void;
   onQuit: () => void;
   onRestart: () => void;
 }
 
-export function GameRunner({ settings: s, bank, mode, level, rounds, player, skipIntro, reduceMotion, onFinish, onQuit, onRestart }: Props) {
+export function GameRunner({ settings: s, bank, mode, level, rounds, player, skipIntro, reduceMotion, startAt, onRound, onFinish, onQuit, onRestart }: Props) {
   const learn = mode === 'learn';
   const [phase, setPhase] = useState<Phase>(skipIntro ? 'announce' : 'intro');
-  const [idx, setIdx] = useState(0);
-  const [score, setScore] = useState(0);
-  const [streak, setStreak] = useState(0);
-  const [best, setBest] = useState(0);
+  const [idx, setIdx] = useState(startAt?.idx ?? 0);
+  const [score, setScore] = useState(startAt?.score ?? 0);
+  const [streak, setStreak] = useState(startAt?.streak ?? 0);
+  const [best, setBest] = useState(startAt?.best ?? 0);
   const [log, setLog] = useState<RoundLog[]>([]);
   const [paused, setPaused] = useState(false);
   const [timerOn, setTimerOn] = useState(false);
@@ -49,6 +53,9 @@ export function GameRunner({ settings: s, bank, mode, level, rounds, player, ski
   const mistakes = useRef(0);
   const roundDone = useRef(false);
   const lastTick = useRef(99);
+
+  const roundCb = useRef(onRound);
+  roundCb.current = onRound;
 
   const now = () => performance.now();
   const elapsedNow = () => {
@@ -101,7 +108,9 @@ export function GameRunner({ settings: s, bank, mode, level, rounds, player, ski
     setScore((v) => Math.max(0, v + sc.total));
     setStreak(sc.streak);
     setBest((b) => Math.max(b, sc.streak));
-    setLog((l) => [...l, { gameId: meta.id, categories: meta.categories, success: res.success, timeout, timeMs: Math.round(el), speedBonus: sc.speedBonus, mistakes: mistakes.current, points: sc.total }]);
+    const entry: RoundLog = { gameId: meta.id, categories: meta.categories, success: res.success, timeout, timeMs: Math.round(el), speedBonus: sc.speedBonus, mistakes: mistakes.current, points: sc.total };
+    setLog((l) => [...l, entry]);
+    roundCb.current?.(entry);
     setFb({
       verdict,
       score: sc,
@@ -179,7 +188,7 @@ export function GameRunner({ settings: s, bank, mode, level, rounds, player, ski
   const onMistake = useCallback(() => {
     if (roundDone.current) return;
     mistakes.current++;
-    if (s.penaltiesEnabled && s.mistakePenalty > 0) setFloater({ id: Math.random(), text: `−${s.mistakePenalty}` });
+    setFloater({ id: Math.random(), text: s.penaltiesEnabled && s.mistakePenalty > 0 ? `−${s.mistakePenalty}` : '✗' });
   }, [s.penaltiesEnabled, s.mistakePenalty]);
 
   const rng = useMemo(() => mulberry32(round.seed), [round.seed, idx]); // eslint-disable-line react-hooks/exhaustive-deps

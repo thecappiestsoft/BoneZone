@@ -1,6 +1,15 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+
+/** CappyRoom (kapi-room.js) to zwykły skrypt do <script>. Plik zostaje bez zmian, a tu dostaje eksport, żeby dało się go zaimportować. */
+function cappyRoom(): Plugin {
+  return {
+    name: 'cappy-room',
+    enforce: 'pre',
+    transform: (code, id) => (/kapi-room\.js$/.test(id) ? { code: `const module = undefined;\n${code}\nexport default globalThis.CappyRoom;`, map: null } : null),
+  };
+}
 
 /**
  * Budowanie:
@@ -14,7 +23,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
  */
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: mode === 'single' ? [react(), viteSingleFile()] : [react()],
+  plugins: mode === 'single' ? [cappyRoom(), react(), viteSingleFile()] : [cappyRoom(), react()],
   build: {
     outDir: mode === 'single' ? 'dist-single' : 'dist',
     emptyOutDir: true,

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, CSSProperties } from 'react';
 import { JOINT_VIEW, LONGBONE_VIEW, SKELETON_VIEW, type DiagramPart } from '../../data/content';
 import { t } from '../../i18n';
 
@@ -178,7 +178,7 @@ export function JointSvg({ parts = [], highlight }: { parts?: DiagramPart[]; hig
 /** Kontener z rysunkiem i nakładkami pozycjonowanymi w procentach. */
 export function DiagramBox({ view, svg, children, className }: { view: { w: number; h: number }; svg: ReactNode; children?: ReactNode; className?: string }) {
   return (
-    <div className={`diagram-box ${className ?? ''}`} style={{ aspectRatio: `${view.w} / ${view.h}` }}>
+    <div className={`diagram-box ${className ?? ''}`} style={{ aspectRatio: `${view.w} / ${view.h}`, '--ar': view.w / view.h } as CSSProperties}>
       {svg}
       {children}
     </div>

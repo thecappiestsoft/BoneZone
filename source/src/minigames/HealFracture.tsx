@@ -5,6 +5,7 @@ import { fractureTask } from '../data/content';
 import { useDragTap } from './common/useDragTap';
 import { useMistakes } from './common/hooks';
 import { sfx } from '../engine/sound';
+import { useNarrow } from '../utils/phone';
 import { L,  } from '../i18n';
 
 /** Ratuj złamanie: pierwsza pomoc (SP) / etapy gojenia (LO) / leczenie i gojenie (T). */
@@ -17,18 +18,20 @@ export default function HealFracture(p: MiniGameProps) {
   ]));
   const [used, setUsed] = useState<string[]>([]);
   const mistake = useMistakes(p, 1);
+  const [bad, setBad] = useState<string | null>(null);
+  const fail = (id: string, why?: string) => { setBad(id); setTimeout(() => setBad(null), 500); mistake(why); };
   const done = used.length;
 
   const { itemProps, targetProps, selected, ghost } = useDragTap((id) => {
     const tok = tokens.find((x) => x.id === id)!;
     if (used.includes(id)) return;
-    if (!tok.good) return mistake(tok.why);
-    if (t.ordered && tok.order !== done) return mistake(`${L('Kolejność', 'Order')}: ${t.steps.map((s) => s.label).join(' → ')}.`);
+    if (!tok.good) return fail(id, tok.why);
+    if (t.ordered && tok.order !== done) return fail(id, `${L('Kolejność', 'Order')}: ${t.steps.map((s) => s.label).join(' → ')}.`);
     sfx('pop');
     const next = [...used, id];
     setUsed(next);
     if (next.length === t.steps.length) p.onDone({ success: true, info: t.info });
-  });
+  }, useNarrow() ? 'target' : null);
 
   const healed = done / t.steps.length;
   return (
@@ -54,7 +57,7 @@ export default function HealFracture(p: MiniGameProps) {
       </div>
       <div className="tray">
         {tokens.filter((x) => !used.includes(x.id)).map((x) => (
-          <button key={x.id} className={`chip token ${selected === x.id ? 'selected' : ''}`} {...itemProps(x.id)}>
+          <button key={x.id} className={`chip token ${selected === x.id ? 'selected' : ''} ${bad === x.id ? 'shake bad-ring' : ''}`} {...itemProps(x.id)}>
             <span className="tok-ico" aria-hidden>{x.icon}</span> {x.label}
           </button>
         ))}

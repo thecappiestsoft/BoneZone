@@ -1,4 +1,5 @@
-import { Play, GraduationCap, Volume2, VolumeX, Award, Zap, Infinity as Inf, Skull, BookOpen, Users, Minus, Plus, Timer } from 'lucide-react';
+import { useNarrow } from '../utils/phone';
+import { Play, GraduationCap, Volume2, VolumeX, Award, Zap, Infinity as Inf, Skull, BookOpen, Users, Minus, Plus, Timer, Smartphone } from 'lucide-react';
 import type { Level, Mode } from '../types';
 import type { Settings } from '../engine/settings';
 import { LEVELS } from '../data/catalog';
@@ -13,7 +14,7 @@ const MODES = (): { id: Mode; name: string; desc: string; icon: typeof Zap }[] =
   { id: 'marathon', name: L('Maraton', 'Marathon'), desc: L('20, 30 lub 50 minigier – pobij rekord!', '20, 30 or 50 mini-games – beat your record!'), icon: Inf },
   { id: 'boss', name: 'Boss Rush', desc: L('Coraz trudniej, a na końcu finał „Wielki Szkielet”.', 'Harder and harder, ending with the “Great Skeleton” finale.'), icon: Skull },
   { id: 'learn', name: L('Nauka', 'Learn'), desc: L('Bez presji czasu, z wyjaśnieniami.', 'No time pressure, with explanations.'), icon: BookOpen },
-  { id: 'class', name: L('Wyzwanie klasowe', 'Class challenge'), desc: L('Gracze kolejno przy jednym stanowisku – ranking.', 'Players take turns at one device – leaderboard.'), icon: Users },
+  { id: 'class', name: L('Wyzwanie klasowe', 'Class challenge'), desc: L('Ranking klasy: wszyscy naraz na telefonach albo kolejno przy jednym stanowisku.', 'Class leaderboard: all at once on phones, or in turns at one device.'), icon: Users },
 ];
 
 export function MainMenu({ settings, update, onLang, onTheme, mode, setMode, onStart, onTeacher, onAchievements, eligibleCount }: {
@@ -29,6 +30,7 @@ export function MainMenu({ settings, update, onLang, onTheme, mode, setMode, onS
   eligibleCount: (l: Level) => number;
 }) {
   const count = eligibleCount(settings.level);
+  const narrow = useNarrow();
   return (
     <div className="menu">
       <div className="menu-top">
@@ -38,6 +40,7 @@ export function MainMenu({ settings, update, onLang, onTheme, mode, setMode, onS
         </div>
         <Logo />
         <p className="tagline">{L(<>Pracownia anatomii zgłasza: <b>szkielet się rozsypał!</b> Tylko Ty możesz go złożyć.</>, <>The anatomy lab reports: <b>the skeleton has fallen apart!</b> Only you can put it back together.</>)}</p>
+        {narrow && <button className="btn" onClick={() => { location.hash = 'dolacz'; }}><Smartphone aria-hidden /> {L('Dołącz telefonem', 'Join with a phone')}</button>}
       </div>
 
       <section className="menu-section" aria-labelledby="lvl-h">
@@ -93,6 +96,7 @@ export function MainMenu({ settings, update, onLang, onTheme, mode, setMode, onS
       )}
 
       <div className="menu-bottom">
+        {!narrow && <button className="btn ghost" onClick={() => { location.hash = 'dolacz'; }}><Smartphone aria-hidden /> {L('Dołącz telefonem', 'Join with a phone')}</button>}
         <button className="btn ghost" onClick={onTeacher}><GraduationCap aria-hidden /> {L('Panel nauczyciela', 'Teacher panel')}</button>
         <button className="btn ghost" onClick={onAchievements}><Award aria-hidden /> {L('Odznaki i wyniki', 'Badges & scores')}</button>
         <div className="sound-ctrl">

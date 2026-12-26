@@ -41,7 +41,7 @@ export default function BonePath(p: MiniGameProps) {
       </div>
       <div className="field bubbles">
         {task.seq.map((s, i) => (
-          <button key={s} className={`bubble ${i < done ? 'used' : ''} ${shake === i ? 'shake' : ''}`} style={{ left: `${task.pos[i].x}%`, top: `${task.pos[i].y}%` }} onClick={() => click(i)} disabled={i < done}>
+          <button key={s} className={`bubble ${i < done ? 'used' : ''} ${shake === i ? 'shake' : ''}`} style={{ left: `${task.pos[i].x}%`, top: `${task.pos[i].y}%`, order: Math.round(task.pos[i].y * 10) }} onClick={() => click(i)} disabled={i < done}>
             {i < done && <b>{i + 1}.</b>} {s}
           </button>
         ))}

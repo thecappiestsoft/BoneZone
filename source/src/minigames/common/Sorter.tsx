@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { MiniGameProps } from '../../types';
 import { useDragTap } from './useDragTap';
 import { useMistakes } from './hooks';
+import { useNarrow } from '../../utils/phone';
 import { sfx } from '../../engine/sound';
 import { L } from '../../i18n';
 
@@ -19,7 +20,8 @@ export function Sorter({ p, entries, bins, allowed, successInfo, binIcons }: {
   const [placed, setPlaced] = useState<Record<string, string>>({});
   const [shake, setShake] = useState<string | null>(null);
   const mistake = useMistakes(p, allowed);
-  const { itemProps, targetProps, selected, ghost, dragging } = useDragTap((itemId, bin) => {
+  const narrow = useNarrow();
+  const drop = (itemId: string, bin: string) => {
     const e = entries.find((x) => x.id === itemId);
     if (!e || placed[itemId]) return;
     if (e.bin === bin) {
@@ -32,8 +34,22 @@ export function Sorter({ p, entries, bins, allowed, successInfo, binIcons }: {
       setTimeout(() => setShake(null), 400);
       mistake(`„${e.label}” → ${e.bin}. ${e.explanation ?? ''}`.trim());
     }
-  });
+  };
+  const { itemProps, targetProps, selected, ghost, dragging } = useDragTap(drop);
   const left = entries.filter((e) => !placed[e.id]);
+  // telefon: jedna karta naraz i duże przyciski kategorii
+  if (narrow) {
+    const cur = left[0];
+    return (
+      <div className="sorter tap">
+        <div className="sort-left" aria-hidden>{entries.map((e) => <i key={e.id} className={placed[e.id] ? 'on' : ''} />)}</div>
+        <div key={cur?.id ?? 'koniec'} className={`sort-card ${cur && shake === cur.id ? 'shake' : ''}`} aria-live="polite">{cur ? cur.label : L('Wszystko posortowane!', 'All sorted!')}</div>
+        <div className={`sort-bins n${bins.length}`}>
+          {bins.map((b, i) => <button key={b} className={`bin bin-${i}`} disabled={!cur} onClick={() => drop(cur.id, b)}>{binIcons?.[b] && <span aria-hidden>{binIcons[b]}</span>}<span className="bin-title">{b}</span></button>)}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="sorter">
       <div className="tray" aria-label={L('Elementy do posortowania', 'Items to sort')}>

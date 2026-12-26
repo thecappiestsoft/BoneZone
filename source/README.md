@@ -56,7 +56,7 @@ Sprawdza m.in. punktację i COMBO, zasadę unieruchamiania (złamanie → 2 sąs
 | **Maraton** | 20, 30 lub 50 minigier – walka o rekord. |
 | **Boss Rush** | Coraz trudniejsze zadania, na końcu finał **„Wielki Szkielet”** (4 etapy łączące różne mechaniki). |
 | **Nauka** | Bez limitu czasu; po każdym zadaniu dłuższe wyjaśnienie i przycisk „Dalej”. |
-| **Wyzwanie klasowe** | Gracze kolejno przy jednym stanowisku, **te same zadania dla wszystkich**, ranking na końcu. |
+| **Wyzwanie klasowe** | Kolejno przy jednym stanowisku albo **na telefonach, wszyscy naraz**. Te same zadania dla wszystkich, ranking na końcu. Opis: [README w katalogu głównym](../README.md). |
 
 ## Minigry (38 + finał)
 

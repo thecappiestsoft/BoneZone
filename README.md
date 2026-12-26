@@ -4,7 +4,7 @@
 
 Alarm w pracowni anatomii – szkielet się rozsypał i tylko Ty możesz go złożyć z powrotem!
 
-**Bone Zone** to dynamiczna gra edukacyjna o układzie kostnym człowieka: seria krótkich minigier na czas (38 + finał „Wielki Szkielet”) dla szkoły podstawowej (kl. 7–8), liceum i technikum. Wersja polska i angielska, motyw jasny i ciemny, panel nauczyciela z edytowalną bazą zadań. Działa w przeglądarce – bez logowania, serwera i instalacji.
+**Bone Zone** to dynamiczna gra edukacyjna o układzie kostnym człowieka: seria krótkich minigier na czas (38 + finał „Wielki Szkielet”) dla szkoły podstawowej (kl. 7–8), liceum i technikum. Wersja polska i angielska, motyw jasny i ciemny, panel nauczyciela z edytowalną bazą zadań. Działa w przeglądarce – bez logowania, serwera i instalacji. Cała klasa może grać naraz na telefonach.
 
 © 2026 CappySoft.pl
 
@@ -28,6 +28,7 @@ bone-zone/
     ├── vite.config.ts
     ├── scripts/deploy.mjs  ← kopiuje zbudowaną grę do katalogu głównego
     ├── tests/logic.test.ts ← testy logiki i kompletności tłumaczeń
+    ├── tests/room/         ← testy gry na telefonach
     └── src/
         ├── App.tsx               nawigacja między ekranami, język, motyw
         ├── main.tsx              start aplikacji
@@ -48,9 +49,27 @@ bone-zone/
         │   ├── dict.ts           słownik treści PL → EN
         │   ├── bankDict.ts       tłumaczenie bazy zadań
         │   └── registryEn.ts     angielskie nazwy i opisy minigier
+        ├── room/                 wyzwanie na telefonach: ekran klasy i ucznia, wyniki, CappyRoom
         ├── teacher/              panel nauczyciela i edytor bazy zadań
         └── styles/app.css        cała oprawa graficzna (motyw ciemny i jasny – zmienne CSS na górze pliku)
+            styles/phone.css      minigry na telefonie: jedno stuknięcie, bez przewijania
 ```
+
+## Gra na telefonach
+
+Wyzwanie klasowe ma dwa sposoby gry: **przy jednym stanowisku** (kolejno, bez internetu) i **na telefonach, wszyscy naraz** (do 80 osób, sprawdzone przy 60).
+
+1. Wybierz „Wyzwanie klasowe” → „Na telefonach, wszyscy naraz” → otwórz pokój. Na ekranie pojawi się kod QR, adres i kod pokoju.
+2. Uczniowie skanują kod QR albo otwierają stronę gry i wybierają „Dołącz telefonem”. Nie zakładają kont i niczego nie wpisują poza kodem – każda osoba dostaje wylosowany pseudonim.
+3. Po starcie wszyscy rozwiązują te same minigry we własnym tempie, a na ekranie klasy widać ranking na żywo. Potem jest podium i lista zadań, które poszły klasie najgorzej. Swoje miejsce każda osoba widzi tylko u siebie.
+
+Poziom, czas, punktacja, kategorie i baza zadań są takie, jakie ustawiono w panelu nauczyciela. Odświeżenie strony nie kasuje wyników: telefon wraca do swojego zadania, a ekran klasy do gry.
+
+**Prywatność i ograniczenia.** Dopóki nikt nie otworzy pokoju, gra nie łączy się z internetem. Pokój wymaga internetu: zaszyfrowane wiadomości (pseudonim i wyniki) przechodzą przez publiczne serwery pośredniczące, które ich nie zapisują i nie mogą odczytać. Szkolna sieć może blokować takie połączenia – wtedy zostaje gra przy jednym stanowisku. Zasady są sprawdzane na komputerze nauczyciela, ale telefon sam ocenia odpowiedzi, więc to zabawa, a nie sprawdzian. Połączenie zapewnia CappyRoom (`kapi-room.js`, licencja MIT).
+
+## Minigry na małym ekranie
+
+Na ekranie węższym niż 640 px (telefon, także w grze jednoosobowej) minigry mają osobny układ: jedno stuknięcie zamiast przeciągania, jedna karta naraz przy sortowaniu, numerowane punkty zamiast podpisów na schemacie i wszystko na jednym ekranie bez przewijania (od 320×568). „Znikające podpisy” nie są losowane na telefonach, bo podpisy zasłaniałyby rysunek.
 
 ## Publikacja na GitHub Pages
 
@@ -84,6 +103,12 @@ Testy logiki (punktacja, zasady pierwszej pomocy, losowanie, kompletność tłum
 
 ```bash
 npm test
+```
+
+Testy gry na telefonach w Chrome, po zbudowaniu gry (lokalnie, bez internetu, także 60 osób naraz):
+
+```bash
+npm run test:room
 ```
 
 Zbudowanie gry i skopiowanie jej do katalogu głównego (aktualizuje `index.html`, `assets/` i `offline/`):

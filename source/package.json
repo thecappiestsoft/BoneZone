@@ -9,6 +9,7 @@
     "build:single": "tsc -b && vite build --mode single",
     "deploy": "npm run build && npm run build:single && node scripts/deploy.mjs",
     "preview": "vite preview",
+    "test:room": "node tests/room/room-test.cjs",
     "test": "esbuild tests/logic.test.ts --bundle --platform=node --jsx=automatic --log-level=warning --outfile=node_modules/.cache/logic.test.cjs && node node_modules/.cache/logic.test.cjs"
   },
   "dependencies": {

@@ -2,14 +2,17 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode
 
 /**
  * Przeciągnij i upuść ORAZ alternatywa: kliknij element, potem kliknij cel.
+ * Na telefonie `auto` wskazuje cel z góry i samo stuknięcie elementu od razu go tam wstawia.
  * Działa z myszą, dotykiem i klawiaturą (Enter/Spacja wybiera, Enter na celu upuszcza).
  */
-export function useDragTap(onDrop: (itemId: string, targetId: string) => void) {
+export function useDragTap(onDrop: (itemId: string, targetId: string) => void, auto?: string | null) {
   const [selected, setSelected] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ id: string; x: number; y: number } | null>(null);
   const start = useRef<{ id: string; x: number; y: number; moved: boolean } | null>(null);
   const dropRef = useRef(onDrop);
   dropRef.current = onDrop;
+
+  const tap = (id: string) => { if (auto) dropRef.current(id, auto); else setSelected((sel) => (sel === id ? null : id)); };
 
   const itemProps = (id: string) => ({
     'data-item': id,
@@ -36,9 +39,7 @@ export function useDragTap(onDrop: (itemId: string, targetId: string) => void) {
           setSelected(null);
           dropRef.current(s.id, el.getAttribute('data-drop')!);
         }
-      } else {
-        setSelected((sel) => (sel === id ? null : id));
-      }
+      } else tap(id);
     },
     onPointerCancel: () => {
       start.current = null;
@@ -47,7 +48,7 @@ export function useDragTap(onDrop: (itemId: string, targetId: string) => void) {
     onKeyDown: (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        setSelected((sel) => (sel === id ? null : id));
+        tap(id);
       }
     },
   });

@@ -1,13 +1,18 @@
 import type { BankItem, Difficulty, Level, MiniGameMeta, Mode, Round } from '../types';
 import type { Settings } from './settings';
+import { isNarrow } from '../utils/phone';
 import { BOSS_ID, MINIGAMES } from '../minigames/registry';
 import { DIFF_ORDER } from '../data/catalog';
 import { mulberry32, newSeed, type RNG } from '../utils/random';
+
+/** Minigry bez wersji na telefon: na wąskim ekranie podpisy zasłaniają rysunek, który trzeba zapamiętać. */
+export const NOT_ON_PHONE = ['vanishing-labels'];
 
 /** Minigry dostępne przy aktualnych ustawieniach nauczyciela. */
 export function eligibleGames(s: Settings, level: Level, bank: BankItem[]): MiniGameMeta[] {
   return MINIGAMES.filter((g) =>
     !g.bossOnly &&
+    !(isNarrow() && NOT_ON_PHONE.includes(g.id)) &&
     g.levels.includes(level) &&
     s.gameTypes.includes(g.type) &&
     !s.disabledGames.includes(g.id) &&

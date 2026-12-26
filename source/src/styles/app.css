@@ -538,7 +538,8 @@ input[type='range'] { accent-color: var(--red); width: 120px; }
   .hud-right { justify-self: end; }
   .matcher { gap: 8px; }
   .match-item { font-size: 0.85rem; padding: 8px; }
-  .choice-grid { grid-template-columns: 1fr 1fr !important; }
+  .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .choice { overflow-wrap: anywhere; min-width: 0; }
   .stickers { gap: 10px; }
   .sticker { font-size: 1rem; min-height: 80px; }
   .slot { font-size: 0.66rem; padding: 2px 4px; }

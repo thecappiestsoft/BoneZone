@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Play, Trophy, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, Monitor, Play, Smartphone, Trophy, UserPlus, X } from 'lucide-react';
 import type { BankItem, Level, Round, SessionSummary } from '../types';
 import type { Settings } from '../engine/settings';
 import { buildRounds } from '../engine/sequence';
@@ -7,10 +7,13 @@ import { saveResult } from '../engine/achievements';
 import { GameRunner } from '../engine/GameRunner';
 import { levelName } from '../data/catalog';
 import { newSeed } from '../utils/random';
+import { classRoom, useClassRoom } from '../room/host';
+import { PhoneChallenge } from '../room/PhoneChallenge';
 import { L, t } from '../i18n';
 
-/** Wyzwanie klasowe – wariant lokalny: gracze kolejno przy jednym stanowisku, te same zadania dla wszystkich. */
+/** Wyzwanie klasowe, te same zadania dla wszystkich: na telefonach naraz (PhoneChallenge) albo kolejno przy jednym stanowisku (tutaj). */
 export function ClassChallenge({ settings, bank, level, reduceMotion, onExit }: { settings: Settings; bank: BankItem[]; level: Level; reduceMotion: boolean; onExit: () => void }) {
+  const [phones, setPhones] = useState(() => !!classRoom.room);
   const [names, setNames] = useState<string[]>([]);
   const [input, setInput] = useState('');
   const [n, setN] = useState(settings.classRounds);
@@ -31,6 +34,7 @@ export function ClassChallenge({ settings, bank, level, reduceMotion, onExit }: 
     setCur(0);
     setStage('ready');
   };
+  const open = !!useClassRoom().room;
   if (stage === 'play') {
     return (
       <GameRunner key={runKey} settings={settings} bank={bank} mode="class" level={level} rounds={rounds} player={names[cur]} skipIntro reduceMotion={reduceMotion}
@@ -83,10 +87,17 @@ export function ClassChallenge({ settings, bank, level, reduceMotion, onExit }: 
       </div>
     );
   }
+  const phoneView = <PhoneChallenge settings={settings} bank={bank} level={level} reduceMotion={reduceMotion} onExit={onExit} />;
+  if (open) return <div className="page">{phoneView}</div>;
   return (
     <div className="page">
       <button className="btn ghost" onClick={onExit}><ArrowLeft aria-hidden /> {L('Wróć', 'Back')}</button>
       <h1>{L('Wyzwanie klasowe', 'Class challenge')}</h1>
+      <div className="kr-modes" role="radiogroup" aria-label={L('Sposób gry', 'How to play')}>
+        <button role="radio" aria-checked={!phones} className={phones ? '' : 'active'} onClick={() => setPhones(false)}><Monitor aria-hidden /> {L('Przy jednym stanowisku', 'At one computer')}</button>
+        <button role="radio" aria-checked={phones} className={phones ? 'active' : ''} onClick={() => setPhones(true)}><Smartphone aria-hidden /> {L('Na telefonach, wszyscy naraz', 'On phones, all at once')}</button>
+      </div>
+      {phones ? phoneView : <>
       <p>{L(<>Gracze podchodzą kolejno do jednego stanowiska. Każdy dostaje <b>te same zadania</b> – wygrywa najwyższy wynik. Poziom: </>, <>Players take turns at one device. Everyone gets <b>the same tasks</b> – the highest score wins. Level: </>)}<b>{t(levelName(level))}</b>.</p>
       <div className="row">
         <input className="input" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder={L('Imię lub pseudonim (można wkleić kilka po przecinku)', 'Name or nickname (you can paste several, comma-separated)')} aria-label={L('Imię gracza', 'Player name')} />
@@ -100,6 +111,7 @@ export function ClassChallenge({ settings, bank, level, reduceMotion, onExit }: 
         <input type="number" className="input small" min={3} max={30} value={n} onChange={(e) => setN(Math.max(3, Math.min(30, Number(e.target.value) || 3)))} />
       </label>
       <button className="btn start-btn" disabled={names.length < 2} onClick={start}><Play aria-hidden /> {L('Rozpocznij wyzwanie', 'Start the challenge')}</button>
+      </>}
     </div>
   );
 }

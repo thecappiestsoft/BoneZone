@@ -5,6 +5,7 @@ import { lv } from '../utils/level';
 import { jointParts, longboneParts, skeletonParts } from '../data/content';
 import { DIAGRAMS, DiagramBox, pct, type DiagramKind } from './common/Diagrams';
 import { sfx } from '../engine/sound';
+import { useNarrow } from '../utils/phone';
 import { L,  } from '../i18n';
 
 /** Popraw opis: podpisy są pomieszane – zamieniaj je miejscami, aż wszystkie będą poprawne. */
@@ -20,6 +21,7 @@ export default function FixLabels(p: MiniGameProps) {
   const [labels, setLabels] = useState(task.labels);
   const [sel, setSel] = useState<number | null>(null);
   const [done, setDone] = useState(false);
+  const narrow = useNarrow();
   const click = (i: number) => {
     if (done) return;
     if (sel === null) { setSel(i); return; }
@@ -41,12 +43,17 @@ export default function FixLabels(p: MiniGameProps) {
       <p className="prompt">{L(<>Opis jest <b>pomieszany</b>! Kliknij dwa podpisy, aby zamienić je miejscami. Popraw wszystkie.</>, <>The labels are <b>mixed up</b>! Click two labels to swap them. Fix them all.</>)}</p>
       <DiagramBox view={d.view} svg={d.render(task.parts)} className={d.className}>
         {task.parts.map((x, i) => (
-          <button key={x.id} className={`slot swap ${sel === i ? 'selected' : ''} ${labels[i] === x.id ? 'correct-place' : ''}`}
+          <button key={x.id} className={`slot swap ${narrow ? 'dot' : ''} ${sel === i ? 'selected' : ''} ${labels[i] === x.id ? 'correct-place' : ''}`}
             style={{ left: pct(x.anchor.x, d.view.w), top: pct(x.anchor.y, d.view.h) }} onClick={() => click(i)}>
-            {name(labels[i])}
+            {narrow ? i + 1 : name(labels[i])}
           </button>
         ))}
       </DiagramBox>
+      {narrow && (
+        <div className="tray">
+          {task.parts.map((x, i) => <button key={x.id} className={`chip numbered ${sel === i ? 'selected' : ''} ${labels[i] === x.id ? 'good' : ''}`} onClick={() => click(i)}><b>{i + 1}</b>{name(labels[i])}</button>)}
+        </div>
+      )}
     </div>
   );
 }

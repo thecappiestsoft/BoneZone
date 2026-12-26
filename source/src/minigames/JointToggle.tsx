@@ -4,7 +4,8 @@ import { sample, shuffle } from '../utils/random';
 import { lv } from '../utils/level';
 import { jointMarks, SKELETON_VIEW } from '../data/content';
 import { DiagramBox, SkeletonSvg, pct } from './common/Diagrams';
-import { L,  } from '../i18n';
+import { L } from '../i18n';
+import { useNarrow } from '../utils/phone';
 
 /** Ruchome czy ścisłe? Ustaw rodzaj połączenia w zaznaczonych miejscach szkieletu. */
 export default function JointToggle(p: MiniGameProps) {
@@ -25,6 +26,9 @@ export default function JointToggle(p: MiniGameProps) {
     if (marks.every((m) => s[m.id] === m.movable)) s[marks[0].id] = !s[marks[0].id];
     return s;
   });
+  const narrow = useNarrow();
+  const label = (m: (typeof marks)[number]) => <>{state[m.id] ? L('🔄 RUCHOME', '🔄 MOVABLE') : L('🔒 ŚCISŁE', '🔒 FIXED')}<small>{m.name}</small></>;
+  const flip = (id: string) => setState((s) => ({ ...s, [id]: !s[id] }));
   const check = () => {
     const bad = marks.filter((m) => state[m.id] !== m.movable);
     p.onDone({
@@ -38,14 +42,14 @@ export default function JointToggle(p: MiniGameProps) {
     <div className="mg">
       <p className="prompt">{L(<>Kliknij każde zaznaczone połączenie, aby ustawić: <b>RUCHOME</b> (staw) lub <b>ŚCISŁE</b>. Potem „Gotowe”.</>, <>Click each marked connection to set it: <b>MOVABLE</b> (synovial joint) or <b>FIXED</b>. Then “Done”.</>)}</p>
       <DiagramBox view={SKELETON_VIEW} svg={<SkeletonSvg hideSides />} className="tall">
-        {marks.map((m) => (
-          <button key={m.id} className={`valve-toggle ${state[m.id] ? 'open' : 'closed'}`} style={{ left: pct(m.x, SKELETON_VIEW.w), top: pct(m.y, SKELETON_VIEW.h) }}
-            onClick={() => setState((s) => ({ ...s, [m.id]: !s[m.id] }))} aria-label={`${m.name}: ${state[m.id] ? L('ruchome', 'movable') : L('ścisłe', 'fixed')}`}>
-            {state[m.id] ? L('🔄 RUCHOME', '🔄 MOVABLE') : L('🔒 ŚCISŁE', '🔒 FIXED')}
-            <small>{m.name}</small>
+        {marks.map((m, i) => (
+          <button key={m.id} className={`valve-toggle ${narrow ? 'dot' : ''} ${state[m.id] ? 'open' : 'closed'}`} style={{ left: pct(m.x, SKELETON_VIEW.w), top: pct(m.y, SKELETON_VIEW.h) }}
+            onClick={() => flip(m.id)} aria-label={`${m.name}: ${state[m.id] ? L('ruchome', 'movable') : L('ścisłe', 'fixed')}`}>
+            {narrow ? i + 1 : label(m)}
           </button>
         ))}
       </DiagramBox>
+      {narrow && <div className="toggles">{marks.map((m, i) => <button key={m.id} className={state[m.id] ? 'open' : 'closed'} aria-pressed={state[m.id]} onClick={() => flip(m.id)}><b>{i + 1}</b><span>{label(m)}</span></button>)}</div>}
       <button className="btn big primary" onClick={check}>{L('Gotowe ✓', 'Done ✓')}</button>
     </div>
   );
