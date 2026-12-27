@@ -143,3 +143,7 @@ Szczegółowy opis gry, minigier, poziomów i założeń merytorycznych: [`sourc
 ## Technologie
 
 React 19, TypeScript, Vite, czyste CSS, ikony Lucide. Grafiki i schematy – własne SVG. Dźwięki syntezowane w przeglądarce (Web Audio API). Brak zewnętrznych zasobów – gra działa offline.
+
+## Dostępność
+
+Stan dostępności (WCAG 2.2 AA) opisuje [DOSTEPNOSC.md](DOSTEPNOSC.md).
