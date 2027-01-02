@@ -22,5 +22,5 @@ export function Logo({ small }: { small?: boolean }) {
   );
 }
 export function Footer() {
-  return <footer className="footer"><a href="https://cappysoft.pl" target="_blank" rel="noopener" style={{ color: 'inherit', textDecoration: 'none' }}>© 2026 CappySoft.pl</a></footer>;
+  return <footer className="footer"><a href="https://cappysoft.pl" target="_blank" rel="noopener" style={{ color: 'inherit', textDecoration: 'none' }}>© 2026 CappySoft.pl</a><a className="cs-o" href="https://cappysoft.pl/2026/11/08/bone-zone/" target="_blank" rel="noopener"><span lang="pl">O aplikacji na CappySoft.pl</span><span lang="en">About this app on CappySoft.pl</span></a></footer>;
 }

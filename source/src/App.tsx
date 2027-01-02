@@ -64,7 +64,7 @@ export default function App() {
   }, [settings.theme]);
   useEffect(() => {
     document.documentElement.lang = settings.lang;
-    document.title = 'Bone Zone';
+    document.title = settings.lang === 'en' ? 'Bone Zone – a game about the human skeleton' : 'Bone Zone – gra o układzie kostnym człowieka';
   }, [settings.lang]);
 
   useEffect(() => configureSound(settings.sound, settings.volume), [settings.sound, settings.volume]);
